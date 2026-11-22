@@ -7,6 +7,7 @@ export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem('quiet-notes-token') || '');
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState('login');
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [tab, setTab] = useState('notes');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -173,25 +174,36 @@ export default function App() {
   ], [user?.role]);
 
   if (!user) return <main className="auth-shell">
-    <div className="brand-mark">Q</div>
-    <p className="eyebrow">A little room for your thoughts</p>
-    <h1>{authMode === 'login' ? 'Welcome back.' : 'Make space for ideas.'}</h1>
-    <p className="muted">Private notes, with access kept in the right hands.</p>
-    <form className="auth-card" onSubmit={submitAuth}>
-      {authMode === 'register' && <label>Your name<input name="name" autoComplete="name" required maxLength="100" /></label>}
-      {authMode === 'register' && <label>Interests <span className="muted">(optional, comma separated)</span><input name="interests" placeholder="reading, chess, coding" /></label>}
-      <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-      <label>Password<input name="password" type="password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} minLength="8" required /></label>
-      {error && <p className="alert error">{error}</p>}
-      <button className="primary full" disabled={busy}>{busy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'}</button>
-    </form>
-    <p className="switch-auth">{authMode === 'login' ? 'New here?' : 'Already have an account?'} <button className="text-button" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setError(''); }}>{authMode === 'login' ? 'Create an account' : 'Sign in'}</button></p>
-    <footer>Quiet Notes <span>•</span> Your space, thoughtfully kept</footer>
+    <section className="auth-intro">
+      <a className="auth-brand" href="#home" onClick={event => event.preventDefault()} aria-label="SR Keep home">
+        <span className="brand-mark">SR</span><span>SR <strong>Keep</strong></span>
+      </a>
+      <div className="auth-copy">
+        <p className="eyebrow">A little room for your thoughts</p>
+        <h1>{authMode === 'login' ? 'Welcome back.' : 'Make space for ideas.'}</h1>
+        <p className="muted">Private notes, thoughtfully kept and always within reach.</p>
+        <div className="privacy-note"><span className="privacy-icon" aria-hidden="true">✦</span><span><strong>Your thoughts stay yours.</strong><small>A quiet, private space for everything on your mind.</small></span></div>
+      </div>
+      <p className="auth-side-footer">A calmer corner of your day <span>•</span> SR Keep</p>
+    </section>
+    <section className="auth-panel">
+      <form className="auth-card" onSubmit={submitAuth}>
+        <div className="auth-card-heading"><span className="mobile-brand-mark">SR</span><p className="eyebrow">{authMode === 'login' ? 'YOUR PRIVATE SPACE' : 'GET STARTED'}</p><h2>{authMode === 'login' ? 'Sign in to your account' : 'Create your account'}</h2><p className="muted">{authMode === 'login' ? 'Pick up right where you left off.' : 'Your own space for notes and ideas.'}</p></div>
+        {authMode === 'register' && <label>Your name<input name="name" autoComplete="name" required maxLength="100" /></label>}
+        {authMode === 'register' && <label>Interests <span className="muted">(optional, comma separated)</span><input name="interests" placeholder="reading, chess, coding" /></label>}
+        <label>Email<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
+        <label>Password<span className="password-field"><input name="password" type={passwordVisible ? 'text' : 'password'} autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} minLength="8" placeholder="Enter your password" required /><button className="password-toggle" type="button" aria-label={passwordVisible ? 'Hide password' : 'Show password'} aria-pressed={passwordVisible} onClick={() => setPasswordVisible(value => !value)}>{passwordVisible ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.2-2.3 3.3M6.2 6.2C3.9 7.6 2.8 9.5 2.5 12c.7 2.1 4.2 7 9.5 7 1.1 0 2.1-.2 3-.6"/></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="2.7"/></svg>}</button></span></label>
+        {error && <p className="alert error">{error}</p>}
+        <button className="primary full auth-submit" disabled={busy}>{busy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'}<span aria-hidden="true">→</span></button>
+      </form>
+      <p className="switch-auth">{authMode === 'login' ? 'New to SR Keep?' : 'Already have an account?'} <button className="text-button" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setPasswordVisible(false); setError(''); }}>{authMode === 'login' ? 'Create an account' : 'Sign in'}</button></p>
+      <footer>SR Keep <span>•</span> Your space, thoughtfully kept</footer>
+    </section>
   </main>;
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <a className="wordmark" href="#home" onClick={event => event.preventDefault()}><span className="brand-mark small">Q</span> quiet notes</a>
+      <a className="wordmark" href="#home" onClick={event => event.preventDefault()}><span className="brand-mark small">SR</span> SR <strong>Keep</strong></a>
       <div className="side-label">Workspace</div>
       <nav>{tabs.map(([id, title]) => <button key={id} className={`nav-item ${tab === id ? 'active' : ''}`} onClick={() => chooseTab(id)}><span className="nav-dot" />{title}</button>)}</nav>
       <div className="sidebar-bottom">
@@ -259,7 +271,7 @@ export default function App() {
       {tab === 'admin-notes' && <section className="content-grid"><div className="notes-heading"><div><p className="eyebrow">ADMIN VIEW</p><h2>Notes across the workspace <span className="count-pill">{adminNotes.pagination.total}</span></h2></div></div>{adminNotes.items.map(note => <article className="note-card card" key={note._id}><div className="note-card-top"><span className="note-date">{note.userId?.name || 'Unknown user'} · {note.userId?.email || ''}</span><span className="note-date">{new Date(note.createdAt).toLocaleDateString()}</span></div><h3>{note.title}</h3><p>{note.content}</p></article>)}{adminNotes.items.length === 0 && <div className="empty card"><h3>No notes to show.</h3></div>}<Pagination data={adminNotes} onChange={loadAdminNotes} /></section>}
 
       {tab === 'interests' && <section className="content-grid"><div className="notes-heading"><div><p className="eyebrow">AGGREGATION PIPELINE</p><h2>People by interest</h2></div><span className="muted small-text">Grouped in MongoDB</span></div>{interests.items.map(group => <article className="interest-card card" key={group._id}><div><span className="interest-icon">✳</span><h3>{group._id}</h3></div><p>{group.users.join(', ')}</p><span className="muted small-text">{group.users.length} {group.users.length === 1 ? 'person' : 'people'}</span></article>)}{interests.items.length === 0 && <div className="empty card"><h3>No interests yet.</h3><p>Add interests to user profiles to see groups here.</p></div>}<Pagination data={interests} onChange={loadInterests} /></section>}
-      <footer className="main-footer">Quiet Notes <span>•</span> A calmer corner of your workspace</footer>
+      <footer className="main-footer">SR Keep <span>•</span> A calmer corner of your workspace</footer>
     </main>
   </div>;
 }
