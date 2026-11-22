@@ -25,6 +25,8 @@ export default function App() {
   const [postsPage, setPostsPage] = useState(1);
   const [postDraft, setPostDraft] = useState({ title: '', content: '' });
   const [newUser, setNewUser] = useState({ name: '', email: '', password: '', interests: '' });
+  const [editingUserId, setEditingUserId] = useState('');
+  const [userDraft, setUserDraft] = useState({ name: '', email: '', interests: '', password: '' });
   const [postOwnerId, setPostOwnerId] = useState('');
 
   const run = useCallback(async (task, successMessage = '') => {
@@ -109,6 +111,30 @@ export default function App() {
       token, method: 'PUT', body: JSON.stringify({ role })
     }), `${person.name} is now ${role}.`);
     if (result) await loadUsers(userPage);
+  }
+
+  function startEditUser(person) {
+    setEditingUserId(person._id);
+    setUserDraft({ name: person.name, email: person.email, interests: (person.interests || []).join(', '), password: '' });
+  }
+
+  async function saveUserEdit(event) {
+    event.preventDefault();
+    const payload = {
+      name: userDraft.name,
+      email: userDraft.email,
+      interests: userDraft.interests.split(',').map(value => value.trim()).filter(Boolean)
+    };
+    if (userDraft.password) payload.password = userDraft.password;
+    const result = await run(() => request(`/admin/users/${editingUserId}`, {
+      token, method: 'PUT', body: JSON.stringify(payload)
+    }), 'User details updated.');
+    if (result) { setEditingUserId(''); setUserDraft({ name: '', email: '', interests: '', password: '' }); await loadUsers(userPage); }
+  }
+
+  function cancelUserEdit() {
+    setEditingUserId('');
+    setUserDraft({ name: '', email: '', interests: '', password: '' });
   }
 
   async function loadAdminNotes(page = adminNotePage) {
@@ -196,7 +222,39 @@ export default function App() {
         <div className="card lookup-card"><div><p className="eyebrow">PUBLIC POSTS</p><h2>Browse by author</h2></div><form className="lookup-form" onSubmit={e => { e.preventDefault(); loadPosts(postOwnerId, 1); }}><input value={postOwnerId} onChange={e => setPostOwnerId(e.target.value)} placeholder="Paste a user's ID" required /><button className="secondary">Find posts</button></form>{userPosts && <><p className="muted small-text">Posts by <strong>{userPosts.user.name}</strong></p>{userPosts.items.length ? userPosts.items.map(post => <article className="public-post" key={post._id}><span className="note-date">{new Date(post.createdAt).toLocaleDateString()}</span><h3>{post.title}</h3><p>{post.content}</p></article>) : <p className="muted">No posts on this page.</p>}<Pagination data={userPosts} onChange={page => loadPosts(postOwnerId, page)} /></>}</div>
       </section>}
 
-      {tab === 'users' && <section className="content-grid"><form className="inline-create card" onSubmit={addUser}><div><p className="eyebrow">ADMINISTRATOR</p><h2>Add a user</h2></div><div className="inline-fields"><input placeholder="Full name" value={newUser.name} onChange={e => setNewUser({ ...newUser, name: e.target.value })} required /><input type="email" placeholder="Email" value={newUser.email} onChange={e => setNewUser({ ...newUser, email: e.target.value })} required /><input type="password" placeholder="Temporary password (8+ characters)" minLength="8" value={newUser.password} onChange={e => setNewUser({ ...newUser, password: e.target.value })} required /><input placeholder="Interests (comma separated)" value={newUser.interests} onChange={e => setNewUser({ ...newUser, interests: e.target.value })} /><button className="primary" disabled={busy}>Add user</button></div></form><div className="card table-card"><div className="section-heading"><div><p className="eyebrow">ACCESS CONTROL</p><h2>All users <span className="count-pill">{users.pagination.total}</span></h2></div></div><div className="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody>{users.items.map(person => <tr key={person._id}><td>{person.name}</td><td>{person.email}</td><td><span className={`role-tag ${person.role}`}>{person.role}</span></td><td>{new Date(person.createdAt).toLocaleDateString()}</td><td><div className="row-actions"><button onClick={() => changeRole(person)}>{person.role === 'admin' ? 'Make user' : 'Make admin'}</button><button className="danger-text" disabled={person._id === user.id} onClick={() => removeUser(person._id)}>Remove</button></div></td></tr>)}</tbody></table></div><Pagination data={users} onChange={loadUsers} /></div></section>}
+      {tab === 'users' && <section className="content-grid">
+        <form className="inline-create card" onSubmit={addUser}>
+          <div><p className="eyebrow">ADMINISTRATOR</p><h2>Add a user</h2></div>
+          <div className="inline-fields">
+            <input placeholder="Full name" value={newUser.name} onChange={e => setNewUser({ ...newUser, name: e.target.value })} required />
+            <input type="email" placeholder="Email" value={newUser.email} onChange={e => setNewUser({ ...newUser, email: e.target.value })} required />
+            <input type="password" placeholder="Temporary password (8+ characters)" minLength="8" value={newUser.password} onChange={e => setNewUser({ ...newUser, password: e.target.value })} required />
+            <input placeholder="Interests (comma separated)" value={newUser.interests} onChange={e => setNewUser({ ...newUser, interests: e.target.value })} />
+            <button className="primary" disabled={busy}>Add user</button>
+          </div>
+        </form>
+        <div className="card table-card">
+          <div className="section-heading"><div><p className="eyebrow">ACCESS CONTROL</p><h2>All users <span className="count-pill">{users.pagination.total}</span></h2></div></div>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+            {users.items.map(person => <tbody key={person._id}>
+              <tr>
+                <td>{person.name}</td><td>{person.email}</td><td><span className={`role-tag ${person.role}`}>{person.role}</span></td>
+                <td>{new Date(person.createdAt).toLocaleDateString()}</td>
+                <td><div className="row-actions"><button onClick={() => startEditUser(person)}>Edit</button><button onClick={() => changeRole(person)}>{person.role === 'admin' ? 'Make user' : 'Make admin'}</button><button className="danger-text" disabled={person._id === user.id} onClick={() => removeUser(person._id)}>Remove</button></div></td>
+              </tr>
+              {editingUserId === person._id && <tr><td colSpan="5"><form className="user-edit-form" onSubmit={saveUserEdit}>
+                <label>Full name<input value={userDraft.name} onChange={e => setUserDraft({ ...userDraft, name: e.target.value })} required maxLength="100" /></label>
+                <label>Email<input type="email" value={userDraft.email} onChange={e => setUserDraft({ ...userDraft, email: e.target.value })} required maxLength="254" /></label>
+                <label>Interests, comma separated<input value={userDraft.interests} onChange={e => setUserDraft({ ...userDraft, interests: e.target.value })} /></label>
+                <label>New password (optional)<input type="password" placeholder="Leave blank to keep current password" value={userDraft.password} onChange={e => setUserDraft({ ...userDraft, password: e.target.value })} minLength="8" /></label>
+                <div className="user-edit-actions"><button type="button" className="secondary" onClick={cancelUserEdit}>Cancel</button><button className="primary" disabled={busy}>Save user</button></div>
+              </form></td></tr>}
+            </tbody>)}
+          </table></div>
+          <Pagination data={users} onChange={loadUsers} />
+        </div>
+      </section>}
 
       {tab === 'admin-notes' && <section className="content-grid"><div className="notes-heading"><div><p className="eyebrow">ADMIN VIEW</p><h2>Notes across the workspace <span className="count-pill">{adminNotes.pagination.total}</span></h2></div></div>{adminNotes.items.map(note => <article className="note-card card" key={note._id}><div className="note-card-top"><span className="note-date">{note.userId?.name || 'Unknown user'} · {note.userId?.email || ''}</span><span className="note-date">{new Date(note.createdAt).toLocaleDateString()}</span></div><h3>{note.title}</h3><p>{note.content}</p></article>)}{adminNotes.items.length === 0 && <div className="empty card"><h3>No notes to show.</h3></div>}<Pagination data={adminNotes} onChange={loadAdminNotes} /></section>}
 
