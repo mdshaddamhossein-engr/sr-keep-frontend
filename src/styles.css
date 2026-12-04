@@ -39,3 +39,115 @@
 @media(max-width:800px){.auth-shell{width:min(520px,calc(100% - 40px));grid-template-columns:1fr;gap:0;padding:36px 0}.auth-intro{min-height:auto;padding:0}.auth-brand{margin-bottom:36px}.auth-copy{margin:0 0 25px}.auth-copy h1{font-size:48px}.auth-copy>.muted{font-size:15px;margin-bottom:0}.privacy-note,.auth-side-footer{display:none}.auth-panel{max-width:none}.auth-card{padding:30px}.mobile-brand-mark{display:grid;width:38px;height:38px;place-items:center;margin-bottom:16px;border-radius:13px;background:#e7f0e8;color:#356b53;font:800 12px Manrope,sans-serif;letter-spacing:-.08em}}
 @media(max-width:650px){.auth-shell{width:min(480px,calc(100% - 32px));padding:26px 0}.auth-brand{margin-bottom:28px;font-size:18px}.auth-brand .brand-mark{width:48px;height:48px;border-radius:16px}.auth-copy h1{font-size:40px}.auth-copy>.muted{font-size:13px;line-height:1.65}.auth-card{gap:16px;padding:24px 21px;border-radius:20px}.auth-card-heading h2{font-size:20px}.auth-card input{height:47px}.auth-panel .switch-auth{margin-top:18px}.wordmark{margin:0 0 13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Soft green dashboard themes and clearer reading sizes */
+.app-shell{
+  --dash-accent:#628568;
+  --dash-accent-deep:#3e6448;
+  --dash-accent-soft:#eaf2e9;
+  --dash-wash:#f2f7f1;
+  background:radial-gradient(ellipse at 92% 4%,#edf5ed 0,transparent 28%),var(--dash-wash);
+  color:#29392f;
+}
+.app-shell.admin-shell{
+  --dash-accent:#43836a;
+  --dash-accent-deep:#2f654f;
+  --dash-accent-soft:#e5f2ec;
+  --dash-wash:#f1f7f4;
+}
+.app-shell.customer-shell{
+  --dash-accent:#718b61;
+  --dash-accent-deep:#526d49;
+  --dash-accent-soft:#edf3e8;
+  --dash-wash:#f5f8f2;
+}
+.app-shell .sidebar{background:rgba(251,253,250,.94);border-right-color:#e2ebe1}
+.app-shell .wordmark strong{color:var(--dash-accent-deep)}
+.app-shell .brand-mark.small{background:linear-gradient(145deg,var(--dash-accent),var(--dash-accent-deep));box-shadow:0 7px 16px color-mix(in srgb,var(--dash-accent) 20%,transparent)}
+.app-shell .nav-item{font-size:13px;color:#718075}
+.app-shell .nav-item:hover{background:var(--dash-accent-soft);color:var(--dash-accent-deep)}
+.app-shell .nav-item.active{background:var(--dash-accent-soft);color:var(--dash-accent-deep)}
+.app-shell .nav-item.active .nav-dot{background:var(--dash-accent)}
+.app-shell .avatar,.app-shell .topbar-avatar{background:var(--dash-accent-soft);color:var(--dash-accent-deep)}
+.app-shell .user-meta strong{font-size:13px}
+.app-shell .user-meta span{font-size:11px}
+.app-shell .topbar{border-color:#e2ebe1}
+.app-shell .topbar h1{font-size:35px;color:#293b30}
+.app-shell .eyebrow{color:var(--dash-accent)}
+.app-shell h2{font-size:21px;color:#304136}
+.app-shell h3{font-size:17px;color:#34453a}
+.app-shell .card{border-color:#e5ece3;box-shadow:0 12px 34px rgba(48,76,52,.055)}
+.app-shell .primary{background:var(--dash-accent-deep);font-size:13px}
+.app-shell .primary:hover{background:var(--dash-accent)}
+.app-shell .secondary{background:var(--dash-accent-soft);color:var(--dash-accent-deep);font-size:13px}
+.app-shell .secondary:hover{background:color-mix(in srgb,var(--dash-accent-soft) 70%,#d4e5d5)}
+.app-shell .pencil,.app-shell .interest-icon{background:var(--dash-accent-soft);color:var(--dash-accent-deep)}
+.app-shell .count-pill{background:var(--dash-accent-soft);color:var(--dash-accent-deep);font-size:11px}
+.app-shell .title-input{font-size:18px}
+.app-shell textarea{font-size:14px;line-height:1.75}
+.app-shell .composer-actions{font-size:13px}
+.app-shell .note-card{background:rgba(255,255,255,.94)}
+.app-shell .note-card p,.app-shell .public-post p{font-size:14px;line-height:1.75}
+.app-shell .note-date{font-size:12px}
+.app-shell .note-actions button,.app-shell .row-actions button{font-size:12px}
+.app-shell .small-text{font-size:13px}
+.app-shell .pagination{font-size:13px}
+.app-shell .pagination .secondary{font-size:12px}
+.app-shell th{font-size:10px;color:#829286}
+.app-shell td{font-size:13px;color:#58695d}
+.app-shell .role-tag{background:var(--dash-accent-soft);color:var(--dash-accent-deep);font-size:10px}
+.app-shell .role-tag.admin{background:#e2f0e9;color:#2f7056}
+.app-shell .interest-card p{font-size:14px}
+.app-shell .empty p{font-size:13px}
+.app-shell .alert{font-size:13px}
+@media(max-width:800px){.app-shell .topbar h1{font-size:30px}}
+@media(max-width:650px){.app-shell .topbar h1{font-size:27px}.app-shell h2{font-size:20px}.app-shell .note-card p,.app-shell .public-post p{font-size:13px}}
+
+/* Clear, tinted action buttons and role status badges */
+.app-shell .note-actions button,.app-shell .row-actions button{
+  border:1px solid #e2ebe2;
+  border-radius:8px;
+  padding:7px 10px;
+  background:var(--dash-accent-soft);
+  color:var(--dash-accent-deep);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.app-shell .note-actions button:hover,.app-shell .row-actions button:hover{
+  border-color:color-mix(in srgb,var(--dash-accent) 32%,white);
+  background:color-mix(in srgb,var(--dash-accent-soft) 72%,white);
+  color:var(--dash-accent-deep);
+  transform:translateY(-1px);
+}
+.app-shell .note-actions button:focus-visible,.app-shell .row-actions button:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--dash-accent) 28%,transparent);
+  outline-offset:2px;
+}
+.app-shell .note-actions button:last-child,.app-shell .row-actions button:last-child{
+  border-color:#f1dfdc;
+  background:#fbefed;
+  color:#984c43;
+}
+.app-shell .note-actions button:last-child:hover,.app-shell .row-actions button:last-child:hover{
+  border-color:#e9c8c2;
+  background:#f7e5e1;
+  color:#843c35;
+}
+.app-shell .row-actions button.danger-text{color:#984c43!important}
+.app-shell .row-actions button.danger-text:hover{color:#843c35!important}
+.app-shell .row-actions button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.app-shell .role-tag{
+  display:inline-flex;
+  align-items:center;
+  min-height:25px;
+  padding:4px 10px;
+  border:1px solid transparent;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+.app-shell .role-tag.user{border-color:#e1ebd9;background:#eef4e9;color:#4d6744}
+.app-shell .role-tag.admin{border-color:#d8eade;background:#e6f2eb;color:#2f674f}

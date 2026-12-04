@@ -201,7 +201,7 @@ export default function App() {
     </section>
   </main>;
 
-  return <div className="app-shell">
+  return <div className={`app-shell ${user.role === 'admin' ? 'admin-shell' : 'customer-shell'}`}>
     <aside className="sidebar">
       <a className="wordmark" href="#home" onClick={event => event.preventDefault()}><span className="brand-mark small">SR</span> SR <strong>Keep</strong></a>
       <div className="side-label">Workspace</div>
